@@ -103,10 +103,28 @@
 
   const css = document.createElement('style');
   css.textContent = `
-  .pd{margin:0 0 16px;font-family:Inter,system-ui,sans-serif}
+  .pd{margin:0 0 16px;font-family:var(--font,Inter),system-ui,sans-serif;color:var(--ink)}
+  .pd-ola h2{font-family:var(--display,inherit)}
+  /* padrão único em todas as telas (celular e computador) */
+  #root .page{padding:18px 16px 90px}
+  @media(min-width:900px){#root .page{padding:24px 24px 60px}}
+  #root .card{border-radius:22px}
+  #root .grid{gap:14px}
+  #root .tiles{gap:12px}
+  @media(min-width:1000px){#root .tiles{grid-template-columns:repeat(4,1fr)}}
+  #root .tile{border-radius:22px;padding:16px;min-height:118px;transition:transform .15s,box-shadow .15s}
+  #root .tile:hover{transform:translateY(-2px)}
+  #root .tile .tic{width:44px;height:44px;border-radius:14px}
+  #root .tile b{font-size:15px;font-weight:800;line-height:1.2}
+  #root .tile span{line-height:1.35}
+  #root .btn{border-radius:16px}
+  #root .input,#root select{border-radius:14px}
+  #root table{border-collapse:collapse}
+  #root th,#root td{vertical-align:middle}
+  @media(max-width:700px){#root .card{padding:14px}#root h1{font-size:22px}}
   .pd-ola{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
-  .pd-ola small{font-size:13px;font-weight:700;opacity:.65}.pd-ola h2{margin:2px 0 0;font-size:22px;font-weight:900;line-height:1.1}
-  .pd-data{font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;background:rgba(127,140,255,.14);text-transform:capitalize;white-space:nowrap}
+  .pd-ola small{font-size:13px;font-weight:700;color:var(--muted)}.pd-ola h2{margin:2px 0 0;font-size:22px;font-weight:900;line-height:1.1}
+  .pd-data{font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand-ink);text-transform:capitalize;white-space:nowrap}
   .pd-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px;border-radius:22px;background:linear-gradient(135deg,#1F4BFF,#5B3BFF);color:#fff;box-shadow:0 10px 30px rgba(31,75,255,.25)}
   .pd-k{text-align:center}.pd-k b{display:block;font-size:22px;font-weight:900;line-height:1.1;color:#fff!important}.pd-k small{font-size:11px;opacity:.85;font-weight:700}
   .pd-k+.pd-k{border-left:1px solid rgba(255,255,255,.2)}
