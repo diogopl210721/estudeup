@@ -33,8 +33,10 @@
   }
 
   async function entrar(login, senha) {
-    const [esc, usu] = login.trim().toLowerCase().split('/');
-    if (!esc || !usu) throw new Error('Use escola/usuário, ex.: escolateste/aluno');
+    let l = login.trim().toLowerCase();
+    const mm = l.match(/^([a-z0-9._-]+)@([a-z0-9-]+)\.com\.br$/); if (mm) l = mm[2] + '/' + mm[1];
+    const [esc, usu] = l.split('/');
+    if (!esc || !usu) throw new Error('Use o e-mail da escola, ex.: aluno@escolateste.com.br');
     const r = await fetch(URL_SB + '/auth/v1/token?grant_type=password', {
       method: 'POST', headers: { apikey: CHAVE, 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: usu + '@' + esc + DOM, password: senha })
@@ -123,7 +125,7 @@
       <div class="tc-corpo">
         <div class="tc-lista"><h3>Quem vai entrar?</h3><p class="sub">Toque no perfil e digite só a senha.</p><div class="tc-grade"></div>
           <button class="tc-outra">+ Entrar com outra conta</button></div>
-        <div class="tc-form" hidden><div class="quem"></div><input class="tc-login" placeholder="escola/usuário" autocomplete="username" hidden>
+        <div class="tc-form" hidden><div class="quem"></div><input class="tc-login" placeholder="direcao@escolateste.com.br" autocomplete="username" hidden>
           <input class="tc-senha" type="password" placeholder="Senha" autocomplete="current-password"><div class="tc-err"></div>
           <button class="tc-ok">Entrar</button><button class="tc-voltar">← escolher outro perfil</button></div>
         <div class="tc-rodape"><img src="/escola/eu/simbolo-128.png" alt="">Sua senha não fica salva no aparelho</div>

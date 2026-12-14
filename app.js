@@ -360,8 +360,14 @@ async function entrarComEmailSenha() {
   if (!email || !senha) return avisar('preenche e-mail e senha');
   const pronto = ocupado($('btn-login'), 'Entrando...');
   try {
-    const { data, error } = await sb.auth.signInWithPassword({ email, password: senha });
+    // conta da escola: direcao@escolateste.com.br (ou escolateste/direcao) = login do app da escola
+    const mEsc = email.toLowerCase().match(/^([a-z0-9._-]+)@([a-z0-9-]+)\.com\.br$/) || email.toLowerCase().match(/^([a-z0-9-]+)\/([a-z0-9._-]+)$/);
+    const emailEscola = mEsc ? (email.includes('/') ? `${mEsc[2]}@${mEsc[1]}` : `${mEsc[1]}@${mEsc[2]}`) + '.saida.ddsinovacao.com.br' : null;
+    let { data, error } = email.includes('/') ? { data: null, error: { message: 'x' } } : await sb.auth.signInWithPassword({ email, password: senha });
+    if (error && emailEscola) ({ data, error } = await sb.auth.signInWithPassword({ email: emailEscola, password: senha }));
     if (error) throw error;
+    const escolaDoLogin = (data.user.email || '').match(/@([a-z0-9-]+)\.saida\.ddsinovacao\.com\.br$/);
+    if (escolaDoLogin) { location.href = '/escola/#/e/' + escolaDoLogin[1]; return; }
     await criarPerfilSeNaoExistir(data.user);
     await carregarCriador();
     if (typeof aplicarMarca === 'function') await aplicarMarca();
