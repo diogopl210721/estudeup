@@ -63,47 +63,77 @@
     const dt = (s) => new Date(s + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit' });
     const cor = (m) => m == null ? '#94A3B8' : m >= 7 ? '#16A34A' : m >= 6 ? '#D97706' : '#DC2626';
     const h = new Date().getHours(); const saud = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+    const listaAtencao = atencao.length ? atencao.map((x) => `<div class="pd-l"><span><b data-fa-aluno="${x.a.id}" class="fa-link">${esc(x.a.first_name)} ${esc(x.a.last_name)}</b><small>${esc(turmaNome.get(x.a.class_id) || '')}</small></span><em style="color:${cor(x.m)}">média ${f1(x.m)}<br>${x.f} faltas</em></div>`).join('') : '<p class="pd-v">Nenhum aluno abaixo da média. 🎉</p>';
+    const listaSemana = d.eventos.length ? d.eventos.map((e) => `<div class="pd-l"><span>${EV[e.kind] || '📌'} ${esc(e.title)}<small>${esc(turmaNome.get(e.class_id) || 'Toda a escola')}</small></span><em>${dt(e.date)}</em></div>`).join('') : '<p class="pd-v">Nada marcado para os próximos 7 dias.</p>';
+    const listaTurmas = porTurma.map((t) => `<div class="pd-bar"><span>${esc(t.n)} <small>${t.q} alunos</small></span><div><i style="width:${t.m ? t.m * 10 : 0}%;background:${cor(t.m)}"></i></div><b style="color:${cor(t.m)}">${f1(t.m)}</b></div>`).join('');
+    const listaAvisos = d.avisos.length ? d.avisos.slice(0, 8).map((a) => `<div class="pd-l"><span>${a.kind === 'autorizacao' ? '✍️' : '📣'} ${esc(a.title)}</span><em>${a.requires_ack || a.kind === 'autorizacao' ? 'pede ciência' : 'aviso'}</em></div>`).join('') : '<p class="pd-v">Nenhum comunicado.</p>';
+    PD.telas = {
+      atencao: ['⚠️', 'Alunos em atenção', 'Média abaixo de 6,5 ou muitas faltas. Toque no nome para abrir a ficha.', listaAtencao],
+      semana: ['🗓️', 'Agenda da semana', 'Provas, trabalhos e eventos dos próximos 7 dias.', listaSemana],
+      turmas: ['🏫', 'Desempenho por turma', 'Média de 2026 de cada turma.', listaTurmas],
+      avisos: ['📣', 'Comunicados', 'O que foi enviado às famílias.', listaAvisos],
+    };
+    const tile = (k, ic, t, sub, badge, c1, c2) => `<button class="pd-t" data-pd="${k}" style="--a:${c1};--b:${c2}"><span class="pd-ti">${ic}</span>${badge ? `<span class="pd-badge">${badge}</span>` : ''}<b>${t}</b><small>${sub}</small></button>`;
     return `
-      <div class="pd-ola"><div><small>${saud}, direção 👋</small><h2>Como está a ${esc(d.nome)} hoje</h2></div><span class="pd-data">${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })}</span></div>
+      <div class="pd-ola"><div><small>${saud}, direção 👋</small><h2>${esc(d.nome)}</h2></div><span class="pd-data">${new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' })}</span></div>
       <div class="pd-kpis">
-        <div class="pd-k"><span>🎒</span><b>${d.alunos.length}</b><small>alunos em ${d.turmas.length} turmas</small></div>
-        <div class="pd-k"><span>📊</span><b style="color:${cor(mg)}">${f1(mg)}</b><small>média geral 2026</small></div>
-        <div class="pd-k"><span>🗓️</span><b>${freq.toFixed(0)}%</b><small>frequência estimada</small></div>
-        <div class="pd-k"><span>✅</span><b>${pctEnt}%</b><small>tarefas entregues</small></div>
-        <div class="pd-k"><span>📚</span><b>${d.mats.length}</b><small>aulas publicadas</small></div>
-        <div class="pd-k"><span>⭐</span><b>${elogios}</b><small>elogios no mês</small></div>
+        <div class="pd-k"><b>${d.alunos.length}</b><small>alunos</small></div>
+        <div class="pd-k"><b style="color:${cor(mg)}">${f1(mg)}</b><small>média geral</small></div>
+        <div class="pd-k"><b>${freq.toFixed(0)}%</b><small>frequência*</small></div>
+        <div class="pd-k"><b>${pctEnt}%</b><small>entregas</small></div>
       </div>
-      <div class="pd-grade">
-        <section class="pd-c"><h4>⚠️ Alunos que precisam de atenção</h4>${atencao.length ? atencao.map((x) => `<div class="pd-l"><span><b data-fa-aluno="${x.a.id}" class="fa-link">${esc(x.a.first_name)} ${esc(x.a.last_name)}</b><small>${esc(turmaNome.get(x.a.class_id) || '')}</small></span><em style="color:${cor(x.m)}">média ${f1(x.m)} · ${x.f} faltas</em></div>`).join('') : '<p class="pd-v">Nenhum aluno abaixo da média. 🎉</p>'}</section>
-        <section class="pd-c"><h4>🗓️ Esta semana</h4>${d.eventos.length ? d.eventos.slice(0, 6).map((e) => `<div class="pd-l"><span>${EV[e.kind] || '📌'} ${esc(e.title)}<small>${esc(turmaNome.get(e.class_id) || 'Toda a escola')}</small></span><em>${dt(e.date)}</em></div>`).join('') : '<p class="pd-v">Nada marcado para os próximos 7 dias.</p>'}</section>
-        <section class="pd-c"><h4>🏫 Desempenho por turma</h4>${porTurma.map((t) => `<div class="pd-bar"><span>${esc(t.n)} <small>${t.q} alunos</small></span><div><i style="width:${t.m ? t.m * 10 : 0}%;background:${cor(t.m)}"></i></div><b style="color:${cor(t.m)}">${f1(t.m)}</b></div>`).join('')}</section>
-        <section class="pd-c"><h4>📣 Comunicados recentes</h4>${d.avisos.length ? d.avisos.slice(0, 5).map((a) => `<div class="pd-l"><span>${a.kind === 'autorizacao' ? '✍️' : '📣'} ${esc(a.title)}</span><em>${a.requires_ack || a.kind === 'autorizacao' ? 'pede ciência' : 'aviso'}</em></div>`).join('') : '<p class="pd-v">Nenhum comunicado.</p>'}</section>
+      <div class="pd-tiles">
+        ${tile('atencao', '⚠️', 'Atenção', 'alunos em risco', atencao.length || '', '#FF6B6B', '#E11D48')}
+        ${tile('semana', '🗓️', 'Semana', 'provas e eventos', d.eventos.length || '', '#4F7BFF', '#1F4BFF')}
+        ${tile('turmas', '📊', 'Turmas', 'desempenho', d.turmas.length, '#34D399', '#059669')}
+        ${tile('avisos', '📣', 'Avisos', 'comunicados', d.avisos.length || '', '#FFB547', '#F59E0B')}
       </div>
       <div class="pd-sep">Saída de hoje</div>`;
   }
 
+  const PD = { telas: {} };
+  function abrirTela(k) {
+    const t = PD.telas[k]; if (!t) return;
+    const v = document.createElement('div'); v.className = 'pd-veu';
+    v.innerHTML = `<div class="pd-sheet"><div class="pd-pega"></div><div class="pd-sh-topo"><span class="pd-ti">${t[0]}</span><div><b>${t[1]}</b><small>${t[2]}</small></div><button class="pd-x" aria-label="fechar">×</button></div><div class="pd-sh-corpo">${t[3]}</div></div>`;
+    v.onclick = (e) => { if (e.target === v || e.target.closest('.pd-x')) v.remove(); };
+    document.body.appendChild(v);
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-pd]'); if (b) abrirTela(b.dataset.pd); });
+
   const css = document.createElement('style');
   css.textContent = `
-  .pd{margin:0 0 18px;font-family:Inter,system-ui,sans-serif}
-  .pd-ola{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}
-  .pd-ola small{font-size:13px;font-weight:700;opacity:.7}.pd-ola h2{margin:2px 0 0;font-size:24px;font-weight:900;line-height:1.15}
-  .pd-data{font-size:12.5px;font-weight:700;opacity:.65;text-transform:capitalize}
-  .pd-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
-  @media(max-width:1100px){.pd-kpis{grid-template-columns:repeat(3,1fr)}}
-  @media(max-width:520px){.pd-kpis{grid-template-columns:repeat(2,1fr)}}
-  .pd-k{border-radius:20px;padding:14px;background:linear-gradient(160deg,rgba(91,59,255,.14),rgba(31,75,255,.06));border:1px solid rgba(120,130,255,.22)}
-  .pd-k span{font-size:20px}.pd-k b{display:block;font-size:26px;font-weight:900;margin:4px 0 2px;line-height:1}.pd-k small{font-size:12px;opacity:.75;font-weight:600}
-  .pd-grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-  @media(max-width:760px){.pd-grade{grid-template-columns:1fr}}
-  .pd-c{border-radius:22px;padding:16px;border:1px solid rgba(120,130,255,.22);background:rgba(127,140,255,.06)}
-  .pd-c h4{margin:0 0 8px;font-size:15px;font-weight:800}
-  .pd-l{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(127,140,255,.15);font-size:13.5px}
-  .pd-l:last-child{border:0}.pd-l small{display:block;font-size:11.5px;opacity:.65}.pd-l em{font-style:normal;font-size:12px;font-weight:800;white-space:nowrap;opacity:.9}
-  .pd-bar{display:grid;grid-template-columns:110px 1fr 40px;align-items:center;gap:10px;padding:8px 0;font-size:13.5px;font-weight:700}
-  .pd-bar small{display:block;font-size:11px;opacity:.6;font-weight:600}.pd-bar div{height:10px;border-radius:999px;background:rgba(127,140,255,.18);overflow:hidden}.pd-bar i{display:block;height:100%;border-radius:999px}
-  .pd-bar b{text-align:right}.pd-v{opacity:.6;font-size:13px;margin:6px 0}
-  .pd-sep{margin:20px 0 2px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
-  .pd-load{padding:18px;opacity:.6;font-size:13px}`;
+  .pd{margin:0 0 16px;font-family:Inter,system-ui,sans-serif}
+  .pd-ola{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+  .pd-ola small{font-size:13px;font-weight:700;opacity:.65}.pd-ola h2{margin:2px 0 0;font-size:22px;font-weight:900;line-height:1.1}
+  .pd-data{font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;background:rgba(127,140,255,.14);text-transform:capitalize;white-space:nowrap}
+  .pd-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px;border-radius:22px;background:linear-gradient(135deg,#1F4BFF,#5B3BFF);color:#fff;box-shadow:0 10px 30px rgba(31,75,255,.25)}
+  .pd-k{text-align:center}.pd-k b{display:block;font-size:22px;font-weight:900;line-height:1.1;color:#fff!important}.pd-k small{font-size:11px;opacity:.85;font-weight:700}
+  .pd-k+.pd-k{border-left:1px solid rgba(255,255,255,.2)}
+  .pd-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+  @media(max-width:700px){.pd-tiles{grid-template-columns:repeat(2,1fr)}}
+  .pd-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border:0;border-radius:22px;cursor:pointer;text-align:left;font-family:inherit;color:#fff;
+    background:linear-gradient(150deg,var(--a),var(--b));box-shadow:0 4px 0 rgba(0,0,0,.15),0 10px 24px rgba(0,0,0,.12);transition:transform .15s}
+  .pd-t:active{transform:scale(.97)}.pd-t:hover{transform:translateY(-2px)}
+  .pd-ti{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.25);margin-bottom:8px}
+  .pd-t b{font-size:16px;font-weight:900}.pd-t small{font-size:12px;opacity:.9;font-weight:600}
+  .pd-badge{position:absolute;right:12px;top:12px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:#fff;color:#0F172A;font:900 13px/26px Inter,system-ui;text-align:center}
+  .pd-sep{margin:18px 0 4px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+  .pd-load{padding:18px;opacity:.6;font-size:13px}
+  .pd-veu{position:fixed;inset:0;z-index:2147483002;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,10,40,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:pdIn .2s}
+  @media(min-width:700px){.pd-veu{align-items:center}}
+  @keyframes pdIn{from{opacity:0}to{opacity:1}}@keyframes pdUp{from{transform:translateY(40px)}to{transform:none}}
+  .pd-sheet{width:min(620px,100%);max-height:85vh;overflow:auto;background:#fff;color:#0F172A;border-radius:28px 28px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));font-family:Inter,system-ui,sans-serif;animation:pdUp .25s;color-scheme:light}
+  @media(min-width:700px){.pd-sheet{border-radius:28px}}
+  .pd-pega{width:44px;height:5px;border-radius:9px;background:#D9DEEA;margin:0 auto 12px}
+  .pd-sh-topo{display:flex;align-items:center;gap:12px;margin-bottom:8px}.pd-sh-topo .pd-ti{background:#EEF2FF;margin:0}
+  .pd-sh-topo b{display:block;font-size:18px;font-weight:900}.pd-sh-topo small{font-size:12.5px;color:#64748B}
+  .pd-x{margin-left:auto;width:36px;height:36px;border-radius:12px;border:0;background:#F1F5F9;font-size:20px;cursor:pointer}
+  .pd-l{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #EEF1F8;font-size:14px}
+  .pd-l:last-child{border:0}.pd-l small{display:block;font-size:12px;color:#64748B}.pd-l em{font-style:normal;font-size:12.5px;font-weight:800;text-align:right;white-space:nowrap;color:#475569}
+  .pd-bar{display:grid;grid-template-columns:100px 1fr 40px;align-items:center;gap:10px;padding:10px 0;font-size:14px;font-weight:700}
+  .pd-bar small{display:block;font-size:11px;color:#64748B;font-weight:600}.pd-bar div{height:12px;border-radius:999px;background:#EEF1F8;overflow:hidden}.pd-bar i{display:block;height:100%;border-radius:999px}
+  .pd-bar b{text-align:right}.pd-v{color:#94A3B8;font-size:13px;margin:10px 0}`;
   document.head.appendChild(css);
 
   async function montar() {
