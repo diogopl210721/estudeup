@@ -47,54 +47,107 @@
     if (location.pathname + location.hash === ir) location.reload(); else { location.href = ir; setTimeout(() => location.reload(), 50); }
   }
 
+  const ICON = { direcao: ['🏫', '#1F4BFF', 'Gestão, turmas e relatórios'], secretaria: ['🗂️', '#0EA5E9', 'Cadastros e saída'], professor: ['👩‍🏫', '#7C3AED', 'Aulas, notas e tarefas'], professora: ['👩‍🏫', '#7C3AED', 'Aulas, notas e tarefas'],
+    aluno: ['🎒', '#16A34A', 'Matérias, provas e estudo'], responsavel: ['👨‍👩‍👧', '#F59E0B', 'Agenda, notas e saída'], portaria: ['🚪', '#E11D48', 'Chamada da saída'], tv: ['📺', '#0F172A', 'Telão da saída'] };
+  const iconeDe = (login) => ICON[(login.split('/')[1] || '').replace(/\d+$/, '')] || ['👤', '#64748B', 'Conta da escola'];
+
   const css = document.createElement('style');
   css.textContent = `
-  .tc-fab{position:fixed;z-index:2147483000;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
-  .tc-fab button{border:0;border-radius:999px;padding:10px 14px;font:700 13px/1 Inter,system-ui,sans-serif;cursor:pointer;color:#fff;background:#1F4BFF;box-shadow:0 4px 0 #0D2397,0 8px 22px rgba(13,35,151,.25)}
-  .tc-fab button.est{background:#FFE34D;color:#0D2397;box-shadow:0 4px 0 #c9a800,0 8px 22px rgba(0,0,0,.15)}
-  .tc-veu{position:fixed;inset:0;z-index:2147483001;background:rgba(8,15,50,.55);display:flex;align-items:flex-end;justify-content:center}
-  .tc-caixa{background:#fff;color:#111;width:min(440px,100%);border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font-family:Inter,system-ui,sans-serif;max-height:85vh;overflow:auto}
-  @media(min-width:700px){.tc-veu{align-items:center}.tc-caixa{border-radius:20px}}
-  .tc-caixa h3{margin:0 0 4px;font-size:18px}.tc-caixa p{margin:0 0 12px;color:#555;font-size:13px}
-  .tc-l{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;border:1px solid #e3e6f0;background:#f7f8fc;border-radius:12px;padding:12px;margin:0 0 8px;font:600 14px Inter,system-ui;cursor:pointer;color:#111}
-  .tc-l small{color:#667;font-weight:500}.tc-l.atual{border-color:#1F4BFF;background:#eef2ff}
-  .tc-caixa input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cfd5e6;border-radius:12px;font:500 15px Inter,system-ui;margin:0 0 8px}
-  .tc-ok{width:100%;border:0;border-radius:12px;padding:13px;background:#1F4BFF;color:#fff;font:700 15px Inter,system-ui;cursor:pointer}
-  .tc-x{float:right;border:0;background:none;font-size:22px;cursor:pointer;color:#555}
-  .tc-err{color:#c0262d;font-size:13px;min-height:18px;margin:0 0 6px}`;
+  .tc-fab{position:fixed;z-index:2147483000;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;font-family:Inter,system-ui,sans-serif}
+  .tc-fab button{display:flex;align-items:center;gap:8px;border:0;border-radius:16px;padding:11px 16px;font:800 13px/1 Inter,system-ui,sans-serif;cursor:pointer;color:#fff;
+    background:linear-gradient(135deg,#1F4BFF,#5B3BFF);box-shadow:0 4px 0 #0D2397,0 10px 26px rgba(31,75,255,.35);transition:transform .15s}
+  .tc-fab button:hover{transform:translateY(-2px)}
+  .tc-fab button.est{background:linear-gradient(135deg,#FFE34D,#FFC93C);color:#0D2397;box-shadow:0 4px 0 #C9A800,0 10px 26px rgba(255,201,60,.35)}
+  .tc-veu{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:16px;
+    background:radial-gradient(1200px 600px at 20% 0%,rgba(91,59,255,.55),transparent 60%),radial-gradient(900px 500px at 100% 100%,rgba(31,75,255,.5),transparent 60%),rgba(6,10,40,.82);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:tcIn .25s ease}
+  @keyframes tcIn{from{opacity:0}to{opacity:1}}
+  @keyframes tcUp{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+  .tc-caixa{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:28px;background:#fff;color:#0F172A;font-family:Inter,system-ui,sans-serif;
+    box-shadow:0 30px 80px rgba(0,0,0,.45);animation:tcUp .3s cubic-bezier(.2,.9,.3,1.2);scrollbar-width:thin}
+  .tc-topo{position:relative;padding:26px 24px 22px;color:#fff;background:linear-gradient(135deg,#1F4BFF 0%,#5B3BFF 60%,#8B5CF6 100%);border-radius:28px 28px 0 0;overflow:hidden}
+  .tc-topo:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,227,77,.18)}
+  .tc-marca{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+  .tc-marca img{width:58px;height:58px;border-radius:18px;background:#fff;object-fit:contain;padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+  .tc-marca small{display:block;font-size:12px;font-weight:600;opacity:.85;letter-spacing:.04em;text-transform:uppercase}
+  .tc-marca b{display:block;font-size:22px;font-weight:900;line-height:1.15}
+  .tc-x{position:absolute;right:14px;top:14px;z-index:2;width:36px;height:36px;border-radius:12px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:20px;cursor:pointer}
+  .tc-corpo{padding:20px 20px 22px}
+  .tc-corpo h3{margin:0 0 4px;font-size:17px;font-weight:800}.tc-corpo p.sub{margin:0 0 16px;color:#64748B;font-size:13px}
+  .tc-grade{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(max-width:460px){.tc-grade{grid-template-columns:1fr}}
+  .tc-l{position:relative;display:flex;align-items:center;gap:12px;text-align:left;border:2px solid #EEF1F8;background:#fff;border-radius:18px;padding:12px;cursor:pointer;
+    font-family:inherit;color:#0F172A;transition:transform .15s,border-color .15s,box-shadow .15s}
+  .tc-l:hover{transform:translateY(-2px);border-color:var(--c);box-shadow:0 10px 24px rgba(15,23,42,.08)}
+  .tc-ico{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 14%,#fff)}
+  .tc-l b{display:block;font-size:14px;font-weight:800}.tc-l small{display:block;font-size:11.5px;color:#64748B;margin-top:2px}
+  .tc-l.atual{border-color:var(--c);background:color-mix(in srgb,var(--c) 6%,#fff)}
+  .tc-l .tag{position:absolute;right:10px;top:8px;font-size:10px;font-weight:800;color:#16A34A}
+  .tc-outra{margin-top:12px;width:100%;border:2px dashed #D7DCEB;background:#F8FAFF;border-radius:16px;padding:12px;font:700 13px Inter,system-ui;color:#475569;cursor:pointer}
+  .tc-form .quem{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:14px;border-radius:18px;background:#F5F7FF}
+  .tc-form .quem .tc-ico{width:52px;height:52px;font-size:26px}
+  .tc-form .quem b{font-size:16px}.tc-form .quem small{color:#64748B;font-size:12px;display:block}
+  .tc-form input{width:100%;box-sizing:border-box;padding:15px 16px;border:2px solid #E2E8F0;border-radius:16px;font:600 16px Inter,system-ui;margin:0 0 10px;outline:none;transition:border-color .15s}
+  .tc-form input:focus{border-color:#1F4BFF;box-shadow:0 0 0 4px rgba(31,75,255,.12)}
+  .tc-ok{width:100%;border:0;border-radius:16px;padding:15px;background:linear-gradient(135deg,#1F4BFF,#5B3BFF);color:#fff;font:800 16px Inter,system-ui;cursor:pointer;box-shadow:0 4px 0 #0D2397}
+  .tc-ok:disabled{opacity:.6}
+  .tc-voltar{display:block;margin:12px auto 0;border:0;background:none;color:#64748B;font:700 13px Inter,system-ui;cursor:pointer}
+  .tc-err{color:#DC2626;font-size:13px;font-weight:600;min-height:18px;margin:0 0 8px}
+  .tc-rodape{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;color:#94A3B8;font-size:11.5px}
+  .tc-rodape img{width:16px;height:16px}`;
   document.head.appendChild(css);
 
   function abrir() {
     lembrarContaAtual();
     const atual = loginDoEmail(sessao() && sessao().user && sessao().user.email);
+    const slug = slugAtual() || (atual || '').split('/')[0] || '';
+    const nomeEsc = slug === 'escolateste' ? 'Escola Teste' : (document.title.replace(/EstudeUp Escola/i, '').trim() || 'Sua escola');
+    const logo = slug ? URL_SB + '/storage/v1/object/public/sai-branding/' + slug + '/logo.png' : '/escola/eu/simbolo-128.png';
     const veu = document.createElement('div'); veu.className = 'tc-veu';
-    veu.innerHTML = `<div class="tc-caixa" role="dialog" aria-label="Trocar de conta"><button class="tc-x" aria-label="fechar">×</button>
-      <h3>Entrar como</h3><p>Escolha a conta e digite só a senha. Nenhuma senha fica salva no aparelho.</p>
-      <div class="tc-lista"></div>
-      <div class="tc-form" hidden><b class="tc-quem"></b><input class="tc-login" placeholder="escola/usuário" autocomplete="username" hidden>
-        <input class="tc-senha" type="password" placeholder="senha" autocomplete="current-password"><div class="tc-err"></div><button class="tc-ok">Entrar</button></div></div>`;
-    const lista = veu.querySelector('.tc-lista');
-    const form = veu.querySelector('.tc-form'), quem = veu.querySelector('.tc-quem'), inLogin = veu.querySelector('.tc-login'), inSenha = veu.querySelector('.tc-senha'), err = veu.querySelector('.tc-err');
+    veu.innerHTML = `<div class="tc-caixa" role="dialog" aria-label="Trocar de conta">
+      <div class="tc-topo"><button class="tc-x" aria-label="fechar">×</button>
+        <div class="tc-marca"><img src="${logo}" alt="" onerror="this.src='/escola/eu/simbolo-128.png'"><div><small>EstudeUp Escola</small><b>${nomeEsc}</b></div></div></div>
+      <div class="tc-corpo">
+        <div class="tc-lista"><h3>Quem vai entrar?</h3><p class="sub">Toque no perfil e digite só a senha.</p><div class="tc-grade"></div>
+          <button class="tc-outra">+ Entrar com outra conta</button></div>
+        <div class="tc-form" hidden><div class="quem"></div><input class="tc-login" placeholder="escola/usuário" autocomplete="username" hidden>
+          <input class="tc-senha" type="password" placeholder="Senha" autocomplete="current-password"><div class="tc-err"></div>
+          <button class="tc-ok">Entrar</button><button class="tc-voltar">← escolher outro perfil</button></div>
+        <div class="tc-rodape"><img src="/escola/eu/simbolo-128.png" alt="">Sua senha não fica salva no aparelho</div>
+      </div></div>`;
+    const lista = veu.querySelector('.tc-lista'), grade = veu.querySelector('.tc-grade');
+    const form = veu.querySelector('.tc-form'), quem = veu.querySelector('.quem'), inLogin = veu.querySelector('.tc-login'), inSenha = veu.querySelector('.tc-senha'), err = veu.querySelector('.tc-err');
     let escolhido = null;
     const pedir = (login, rotulo) => {
-      escolhido = login; lista.hidden = true; form.hidden = false;
-      quem.textContent = login ? rotulo + ' · ' + login : 'Outra conta'; inLogin.hidden = !!login; (login ? inSenha : inLogin).focus();
+      escolhido = login; lista.hidden = true; form.hidden = false; err.textContent = ''; inSenha.value = '';
+      const [ic, cor, desc] = login ? iconeDe(login) : ['👤', '#64748B', 'Digite usuário e senha'];
+      quem.style.setProperty('--c', cor);
+      quem.innerHTML = `<span class="tc-ico">${ic}</span><span><b>${login ? rotulo.replace(/</g, '&lt;') : 'Outra conta'}</b><small>${login || desc}</small></span>`;
+      inLogin.hidden = !!login; setTimeout(() => (login ? inSenha : inLogin).focus(), 50);
     };
     for (const c of contasParaMostrar()) {
-      const b = document.createElement('button'); b.className = 'tc-l' + (c.login === atual ? ' atual' : '');
-      b.innerHTML = `<span>${c.rotulo.replace(/</g, '&lt;')}<br><small>${c.login}</small></span><small>${c.login === atual ? 'conectado' : 'entrar ›'}</small>`;
-      b.onclick = () => { if (c.login !== atual) pedir(c.login, c.rotulo); };
-      lista.appendChild(b);
+      const [ic, cor, desc] = iconeDe(c.login);
+      const b = document.createElement('button'); b.className = 'tc-l' + (c.login === atual ? ' atual' : ''); b.style.setProperty('--c', cor);
+      b.innerHTML = `<span class="tc-ico">${ic}</span><span><b>${c.rotulo.replace(/</g, '&lt;')}</b><small>${desc}</small></span>${c.login === atual ? '<span class="tag">● conectado</span>' : ''}`;
+      b.onclick = () => { if (c.login !== atual) pedir(c.login, c.rotulo); else veu.remove(); };
+      grade.appendChild(b);
     }
-    const outra = document.createElement('button'); outra.className = 'tc-l'; outra.innerHTML = '<span>Outra conta</span><small>›</small>'; outra.onclick = () => pedir(null, '');
-    lista.appendChild(outra);
+    veu.querySelector('.tc-outra').onclick = () => pedir(null, '');
+    veu.querySelector('.tc-voltar').onclick = () => { form.hidden = true; lista.hidden = false; };
     const ir = async () => {
-      err.textContent = ''; veu.querySelector('.tc-ok').disabled = true;
-      try { await entrar(escolhido || inLogin.value, inSenha.value); } catch (e) { err.textContent = e.message; veu.querySelector('.tc-ok').disabled = false; }
+      err.textContent = ''; const bt = veu.querySelector('.tc-ok'); bt.disabled = true; bt.textContent = 'Entrando…';
+      try { await entrar(escolhido || inLogin.value, inSenha.value); } catch (e) { err.textContent = e.message; bt.disabled = false; bt.textContent = 'Entrar'; }
     };
     veu.querySelector('.tc-ok').onclick = ir; inSenha.onkeydown = (e) => { if (e.key === 'Enter') ir(); };
     veu.querySelector('.tc-x').onclick = () => veu.remove(); veu.onclick = (e) => { if (e.target === veu) veu.remove(); };
     document.body.appendChild(veu);
+    if (slug) fetch(URL_SB + '/rest/v1/rpc/sai_school_public_info', { method: 'POST', headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }) })
+      .then((r) => r.json()).then((d) => {
+        const e = Array.isArray(d) ? d[0] : d; if (!e) return;
+        if (e.name) veu.querySelector('.tc-marca b').textContent = e.name;
+        const cor = e.primary_color; if (cor && /^#[0-9a-f]{6}$/i.test(cor)) veu.querySelector('.tc-topo').style.background = `linear-gradient(135deg, ${cor} 0%, color-mix(in srgb, ${cor} 55%, #5B3BFF) 100%)`;
+        if (e.logo_path) veu.querySelector('.tc-marca img').src = URL_SB + '/storage/v1/object/public/sai-branding/' + e.logo_path;
+      }).catch(() => {});
   }
 
   function estudar() {
@@ -108,7 +161,7 @@
   function montar() {
     if (document.querySelector('.tc-fab')) return;
     const fab = document.createElement('div'); fab.className = 'tc-fab';
-    const b1 = document.createElement('button'); b1.textContent = '👥 Trocar conta'; b1.onclick = abrir;
+    const b1 = document.createElement('button'); b1.textContent = '🔄 Trocar perfil'; b1.onclick = abrir;
     const b2 = document.createElement('button'); b2.className = 'est'; b2.textContent = '📚 Estudar no EstudeUp'; b2.onclick = estudar;
     fab.append(b1, b2); document.body.appendChild(fab);
     const ajusta = () => {
