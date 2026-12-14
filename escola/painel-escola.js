@@ -80,7 +80,7 @@
         <div class="pd-k"><b>${d.alunos.length}</b><small>alunos</small></div>
         <div class="pd-k"><b style="color:${cor(mg)}">${f1(mg)}</b><small>média geral</small></div>
         <div class="pd-k"><b>${freq.toFixed(0)}%</b><small>frequência*</small></div>
-        <div class="pd-k"><b>${pctEnt}%</b><small>entregas</small></div>
+        <div class="pd-k"><b>${d.mats.length}</b><small>aulas no app</small></div>
       </div>
       <div class="pd-tiles">
         ${tile('atencao', '⚠️', 'Atenção', 'alunos em risco', atencao.length || '', '#FF6B6B', '#E11D48')}
@@ -159,7 +159,7 @@
   function compactarHero(hero) {
     hero.classList.add('pd-hero');
     const img = hero.querySelector('img');
-    if (img) { let r = img.parentElement; while (r && r !== hero && !/HOJE/i.test(r.textContent)) r = r.parentElement; if (r && r !== hero) { let x = img; while (x.parentElement && x.parentElement !== r.parentElement && x.parentElement !== hero) x = x.parentElement; (r.contains(img) ? r : x).style.display = 'none'; } }
+    if (img) { let x = img; while (x.parentElement && x.parentElement !== hero && !/a caminho|Portaria/.test(x.parentElement.textContent)) x = x.parentElement; if (x !== hero && !/a caminho|Portaria/.test(x.textContent)) x.style.display = 'none'; }
     const chips = new Set(['Saída', 'Vida escolar', 'Sala de aula', 'Estudo (EstudeUp)']);
     for (const el of hero.querySelectorAll('*')) {
       if (el.childElementCount === 0 && chips.has(el.textContent.trim()) && !el.closest('a,button')) {
@@ -172,7 +172,7 @@
     const s = ses(); const slug = slugAtual();
     if (!s?.user?.email || !slug || montando) return;
     if (!/^(direcao|secretaria)@/.test(s.user.email) && !/^[a-z0-9._-]+@dds\./.test(s.user.email)) return;
-    const hero = acharHero(); if (!hero) return; if (hero.previousElementSibling?.classList?.contains('pd')) { compactarHero(hero); return; }
+    const hero = acharHero(); if (!hero) return; const ja = document.querySelectorAll('.pd'); if (ja.length) { ja.forEach((e, i) => { if (i) e.remove(); }); if (hero.previousElementSibling !== ja[0]) hero.parentElement.insertBefore(ja[0], hero); compactarHero(hero); return; }
     montando = true;
     const box = document.createElement('div'); box.className = 'pd'; box.innerHTML = '<div class="pd-load">Carregando o painel da escola…</div>';
     hero.parentElement.insertBefore(box, hero);
