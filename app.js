@@ -367,7 +367,7 @@ async function entrarComEmailSenha() {
     if (error && emailEscola) ({ data, error } = await sb.auth.signInWithPassword({ email: emailEscola, password: senha }));
     if (error) throw error;
     const escolaDoLogin = (data.user.email || '').match(/@([a-z0-9-]+)\.saida\.ddsinovacao\.com\.br$/);
-    if (escolaDoLogin) { location.href = '/escola/#/e/' + escolaDoLogin[1]; return; }
+    if (escolaDoLogin) { location.href = escolaDoLogin[1] === 'dds' ? '/escola/#/dds' : '/escola/#/e/' + escolaDoLogin[1]; return; }
     await criarPerfilSeNaoExistir(data.user);
     await carregarCriador();
     if (typeof aplicarMarca === 'function') await aplicarMarca();
