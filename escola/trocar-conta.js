@@ -88,6 +88,10 @@
   .tc-form .quem .tc-ico{width:52px;height:52px;font-size:26px}
   .tc-form .quem b{font-size:16px}.tc-form .quem small{color:#64748B;font-size:12px;display:block}
   .tc-form input{width:100%;box-sizing:border-box;padding:15px 16px;border:2px solid #E2E8F0;border-radius:16px;font:600 16px Inter,system-ui;margin:0 0 10px;outline:none;transition:border-color .15s}
+  .tc-caixa{color-scheme:light}
+  .tc-form input{background:#fff!important;color:#0F172A!important;-webkit-text-fill-color:#0F172A;caret-color:#1F4BFF;letter-spacing:.12em}
+  .tc-form input::placeholder{color:#94A3B8;letter-spacing:0;-webkit-text-fill-color:#94A3B8}
+  .tc-form input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset!important}
   .tc-form input:focus{border-color:#1F4BFF;box-shadow:0 0 0 4px rgba(31,75,255,.12)}
   .tc-ok{width:100%;border:0;border-radius:16px;padding:15px;background:linear-gradient(135deg,#1F4BFF,#5B3BFF);color:#fff;font:800 16px Inter,system-ui;cursor:pointer;box-shadow:0 4px 0 #0D2397}
   .tc-ok:disabled{opacity:.6}
