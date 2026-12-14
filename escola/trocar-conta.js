@@ -53,11 +53,12 @@
 
   const css = document.createElement('style');
   css.textContent = `
-  .tc-fab{position:fixed;z-index:2147483000;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;font-family:Inter,system-ui,sans-serif}
-  .tc-fab button{display:flex;align-items:center;gap:8px;border:0;border-radius:16px;padding:11px 16px;font:800 13px/1 Inter,system-ui,sans-serif;cursor:pointer;color:#fff;
-    background:linear-gradient(135deg,#1F4BFF,#5B3BFF);box-shadow:0 4px 0 #0D2397,0 10px 26px rgba(31,75,255,.35);transition:transform .15s}
+  .tc-fab{position:fixed;z-index:2147483000;right:62px;top:calc(12px + env(safe-area-inset-top));display:flex;flex-direction:row;gap:8px;font-family:Inter,system-ui,sans-serif}
+  .tc-fab button{display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:9px 14px;font:800 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer;color:#fff;
+    background:linear-gradient(135deg,#1F4BFF,#5B3BFF);box-shadow:0 3px 0 #0D2397;transition:transform .15s}
   .tc-fab button:hover{transform:translateY(-2px)}
-  .tc-fab button.est{background:linear-gradient(135deg,#FFE34D,#FFC93C);color:#0D2397;box-shadow:0 4px 0 #C9A800,0 10px 26px rgba(255,201,60,.35)}
+  .tc-fab button.est{background:linear-gradient(135deg,#FFE34D,#FFC93C);color:#0D2397;box-shadow:0 3px 0 #C9A800}
+  @media(max-width:640px){.tc-fab{right:54px;gap:6px}.tc-fab button{padding:8px 10px;font-size:0}.tc-fab button span{font-size:16px}}
   .tc-veu{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:16px;
     background:radial-gradient(1200px 600px at 20% 0%,rgba(91,59,255,.55),transparent 60%),radial-gradient(900px 500px at 100% 100%,rgba(31,75,255,.5),transparent 60%),rgba(6,10,40,.82);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:tcIn .25s ease}
@@ -165,15 +166,15 @@
   function montar() {
     if (document.querySelector('.tc-fab')) return;
     const fab = document.createElement('div'); fab.className = 'tc-fab';
-    const b1 = document.createElement('button'); b1.textContent = '🔄 Trocar perfil'; b1.onclick = abrir;
-    const b2 = document.createElement('button'); b2.className = 'est'; b2.textContent = '📚 Estudar no EstudeUp'; b2.onclick = estudar;
+    const b1 = document.createElement('button'); b1.innerHTML = '<span>🔄</span>Trocar perfil'; b1.onclick = abrir;
+    const b2 = document.createElement('button'); b2.className = 'est'; b2.innerHTML = '<span>📚</span>Estudar'; b2.onclick = estudar;
     fab.append(b1, b2); document.body.appendChild(fab);
     const ajusta = () => {
       const s = sessao(); const logado = !!(s && s.user);
       const tela = /#\/e\/[a-z0-9-]+/.test(location.hash) || logado;
       fab.hidden = !tela || /\/(tv|monitor|telao)/.test(location.hash);
       const email = (s && s.user && s.user.email) || '';
-      b2.hidden = !logado || /^(tv|portaria)@/.test(email);
+      b2.hidden = !logado || /^(tv|portaria|direcao|secretaria|responsavel\d*)@/.test(email);
     };
     let jaAbriu = false;
     const bloqueado = () => {
