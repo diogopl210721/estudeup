@@ -356,7 +356,7 @@ async function criarConta() {
 
 async function entrarComEmailSenha() {
   const email = $('input-email-login').value.trim();
-  const senha = $('input-senha-login').value;
+  const senha = $('input-senha-login').value.trim();
   if (!email || !senha) return avisar('preenche e-mail e senha');
   const pronto = ocupado($('btn-login'), 'Entrando...');
   try {
