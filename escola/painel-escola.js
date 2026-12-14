@@ -136,7 +136,9 @@
   .pd-ti{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.25);margin-bottom:8px}
   .pd-t b{font-size:16px;font-weight:900}.pd-t small{font-size:12px;opacity:.9;font-weight:600}
   .pd-badge{position:absolute;right:12px;top:12px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:#fff;color:#0F172A;font:900 13px/26px Inter,system-ui;text-align:center}
-  .pd-sep{margin:18px 0 4px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+  .pd-hero{padding:18px!important;border-radius:22px!important;min-height:0!important}
+  .pd-hero b,.pd-hero strong{line-height:1.05}
+  .pd-sep{margin:18px 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
   .pd-load{padding:18px;opacity:.6;font-size:13px}
   .pd-veu{position:fixed;inset:0;z-index:2147483002;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,10,40,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:pdIn .2s}
   @media(min-width:700px){.pd-veu{align-items:center}}
@@ -154,14 +156,27 @@
   .pd-bar b{text-align:right}.pd-v{color:#94A3B8;font-size:13px;margin:10px 0}`;
   document.head.appendChild(css);
 
+  function compactarHero(hero) {
+    hero.classList.add('pd-hero');
+    const img = hero.querySelector('img');
+    if (img) { let r = img.parentElement; while (r && r !== hero && !/HOJE/i.test(r.textContent)) r = r.parentElement; if (r && r !== hero) { let x = img; while (x.parentElement && x.parentElement !== r.parentElement && x.parentElement !== hero) x = x.parentElement; (r.contains(img) ? r : x).style.display = 'none'; } }
+    const chips = new Set(['Saída', 'Vida escolar', 'Sala de aula', 'Estudo (EstudeUp)']);
+    for (const el of hero.querySelectorAll('*')) {
+      if (el.childElementCount === 0 && chips.has(el.textContent.trim()) && !el.closest('a,button')) {
+        const linha = el.parentElement; if (linha && [...linha.children].every((c) => chips.has(c.textContent.trim()))) linha.style.display = 'none';
+      }
+    }
+  }
+
   async function montar() {
     const s = ses(); const slug = slugAtual();
     if (!s?.user?.email || !slug || montando) return;
     if (!/^(direcao|secretaria)@/.test(s.user.email) && !/^[a-z0-9._-]+@dds\./.test(s.user.email)) return;
-    const hero = acharHero(); if (!hero || hero.previousElementSibling?.classList?.contains('pd')) return;
+    const hero = acharHero(); if (!hero) return; if (hero.previousElementSibling?.classList?.contains('pd')) { compactarHero(hero); return; }
     montando = true;
     const box = document.createElement('div'); box.className = 'pd'; box.innerHTML = '<div class="pd-load">Carregando o painel da escola…</div>';
     hero.parentElement.insertBefore(box, hero);
+    compactarHero(hero);
     try { box.innerHTML = montarHTML(await dados(slug)); } catch (_) { box.remove(); } finally { montando = false; }
   }
   let t = null;
