@@ -53,6 +53,10 @@
 
   const css = document.createElement('style');
   css.textContent = `
+  #root *{scrollbar-width:thin;scrollbar-color:rgba(148,163,255,.35) transparent}
+  #root ::-webkit-scrollbar{height:8px;width:8px}#root ::-webkit-scrollbar-track{background:transparent}
+  #root ::-webkit-scrollbar-thumb{background:rgba(148,163,255,.35);border-radius:999px}#root ::-webkit-scrollbar-button{display:none;width:0;height:0}
+  #root input[type=time]{color-scheme:dark}
   .tc-fab{position:fixed;z-index:2147483000;right:62px;top:calc(12px + env(safe-area-inset-top));display:flex;flex-direction:row;gap:8px;font-family:Inter,system-ui,sans-serif}
   .tc-fab button{display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:9px 14px;font:800 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer;color:#fff;
     background:linear-gradient(135deg,#1F4BFF,#5B3BFF);box-shadow:0 3px 0 #0D2397;transition:transform .15s}
