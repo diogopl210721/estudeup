@@ -57,12 +57,13 @@
   #root ::-webkit-scrollbar{height:8px;width:8px}#root ::-webkit-scrollbar-track{background:transparent}
   #root ::-webkit-scrollbar-thumb{background:rgba(148,163,255,.35);border-radius:999px}#root ::-webkit-scrollbar-button{display:none;width:0;height:0}
   #root input[type=time]{color-scheme:dark}
-  .tc-fab{position:fixed;z-index:2147483000;right:62px;top:calc(12px + env(safe-area-inset-top));display:flex;flex-direction:row;gap:8px;font-family:Inter,system-ui,sans-serif}
-  .tc-fab button{display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:9px 14px;font:800 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer;color:#fff;
-    background:linear-gradient(135deg,#1F4BFF,#5B3BFF);box-shadow:0 3px 0 #0D2397;transition:transform .15s}
+  .tc-fab{position:fixed;z-index:2147483000;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;font-family:Inter,system-ui,sans-serif}
+  .tc-fab button{position:relative;width:48px;height:48px;padding:0;display:grid;place-items:center;border:0;border-radius:16px;font-size:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,#1F4BFF,#5B3BFF);box-shadow:0 3px 0 #0D2397,0 8px 20px rgba(0,0,0,.3);transition:transform .15s}
+  .tc-fab button span{font-size:22px;line-height:1}
+  .tc-fab button:after{content:attr(data-dica);position:absolute;right:58px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:6px 10px;border-radius:10px;background:#0F172A;color:#fff;font:700 12px Inter,system-ui;opacity:0;pointer-events:none;transition:opacity .15s}
+  .tc-fab button:hover:after{opacity:1}
   .tc-fab button:hover{transform:translateY(-2px)}
   .tc-fab button.est{background:linear-gradient(135deg,#FFE34D,#FFC93C);color:#0D2397;box-shadow:0 3px 0 #C9A800}
-  @media(max-width:640px){.tc-fab{right:54px;gap:6px}.tc-fab button{padding:8px 10px;font-size:0}.tc-fab button span{font-size:16px}}
   .tc-veu{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:16px;
     background:radial-gradient(1200px 600px at 20% 0%,rgba(91,59,255,.55),transparent 60%),radial-gradient(900px 500px at 100% 100%,rgba(31,75,255,.5),transparent 60%),rgba(6,10,40,.82);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:tcIn .25s ease}
@@ -170,8 +171,8 @@
   function montar() {
     if (document.querySelector('.tc-fab')) return;
     const fab = document.createElement('div'); fab.className = 'tc-fab';
-    const b1 = document.createElement('button'); b1.innerHTML = '<span>🔄</span>Trocar perfil'; b1.onclick = abrir;
-    const b2 = document.createElement('button'); b2.className = 'est'; b2.innerHTML = '<span>📚</span>Estudar'; b2.onclick = estudar;
+    const b1 = document.createElement('button'); b1.innerHTML = '<span>🔄</span>'; b1.dataset.dica = 'Trocar perfil'; b1.setAttribute('aria-label','Trocar perfil'); b1.onclick = abrir;
+    const b2 = document.createElement('button'); b2.className = 'est'; b2.innerHTML = '<span>📚</span>'; b2.dataset.dica = 'Estudar no EstudeUp'; b2.setAttribute('aria-label','Estudar no EstudeUp'); b2.onclick = estudar;
     fab.append(b1, b2); document.body.appendChild(fab);
     const ajusta = () => {
       const s = sessao(); const logado = !!(s && s.user);
