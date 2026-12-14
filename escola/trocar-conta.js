@@ -118,7 +118,12 @@
       const email = (s && s.user && s.user.email) || '';
       b2.hidden = !logado || /^(tv|portaria)@/.test(email);
     };
-    ajusta(); setInterval(() => { lembrarContaAtual(); ajusta(); }, 3000); window.addEventListener('hashchange', ajusta);
+    let jaAbriu = false;
+    const bloqueado = () => {
+      const h = document.querySelector('.auth-card h1');
+      if (h && /Acesso não liberado/.test(h.textContent) && !jaAbriu && !document.querySelector('.tc-veu')) { jaAbriu = true; fab.hidden = false; abrir(); }
+    };
+    ajusta(); setInterval(() => { lembrarContaAtual(); ajusta(); bloqueado(); }, 1500); window.addEventListener('hashchange', ajusta);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();
 })();
