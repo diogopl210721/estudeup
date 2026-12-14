@@ -57,6 +57,9 @@
   #root ::-webkit-scrollbar{height:8px;width:8px}#root ::-webkit-scrollbar-track{background:transparent}
   #root ::-webkit-scrollbar-thumb{background:rgba(148,163,255,.35);border-radius:999px}#root ::-webkit-scrollbar-button{display:none;width:0;height:0}
   #root input[type=time]{color-scheme:dark}
+  #root .tt-edit td:first-child b{display:block;padding:0 0 6px 4px;text-align:left}
+  #root .tt-edit td:first-child .input{display:block;width:100%;box-sizing:border-box;margin:0 0 6px}
+  #root .tt-edit td{vertical-align:top}
   .tc-fab{position:fixed;z-index:2147483000;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;font-family:Inter,system-ui,sans-serif}
   .tc-fab button{position:relative;width:48px;height:48px;padding:0;display:grid;place-items:center;border:0;border-radius:16px;font-size:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,#1F4BFF,#5B3BFF);box-shadow:0 3px 0 #0D2397,0 8px 20px rgba(0,0,0,.3);transition:transform .15s}
   .tc-fab button span{font-size:22px;line-height:1}
