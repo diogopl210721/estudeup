@@ -68,6 +68,7 @@
   .tc-fab button:after{content:attr(data-dica);position:absolute;right:58px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:6px 10px;border-radius:10px;background:#0F172A;color:#fff;font:700 12px Inter,system-ui;opacity:0;pointer-events:none;transition:opacity .15s}
   .tc-fab button:hover:after{opacity:1}
   .tc-fab button:hover{transform:translateY(-2px)}
+  @media(max-width:700px){.tc-fab{right:10px;bottom:calc(14px + env(safe-area-inset-bottom));gap:8px}.tc-fab button{width:42px;height:42px;border-radius:14px;opacity:.92}.tc-fab button span{font-size:19px}}
   .tc-fab button.est{background:linear-gradient(135deg,#FFE34D,#FFC93C);color:#0D2397;box-shadow:0 3px 0 #C9A800}
   .tc-veu{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:16px;
     background:radial-gradient(1200px 600px at 20% 0%,rgba(91,59,255,.55),transparent 60%),radial-gradient(900px 500px at 100% 100%,rgba(31,75,255,.5),transparent 60%),rgba(6,10,40,.82);
